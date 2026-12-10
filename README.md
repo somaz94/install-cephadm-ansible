@@ -41,7 +41,7 @@ Ansible playbook for automating Ceph cluster deployment via cephadm, with option
 ## Prerequisites
 
 - SSH access to all target nodes
-- Python 3.10+
+- Python on the control node that the `ansible` release pinned in `requirements.txt` supports (see [Installation](#1-install-python-and-clone-repository))
 
 ```bash
 # Generate SSH keys (if needed)
@@ -60,17 +60,15 @@ echo "server_ip your_hostname" | sudo tee -a /etc/hosts
 
 ### 1. Install Python and Clone Repository
 
-```bash
-# Ubuntu 22.04
-sudo apt-get -y update
-sudo apt install -y python3 python3-venv python3-pip git
+The control node needs a Python release that the `ansible` version pinned in `requirements.txt` supports; that release's `requires_python` on PyPI is the source of truth. Recent ansible releases need a newer Python than many distributions ship by default, so check `python3 --version` first and, if it is too old, install a newer Python and build the virtualenv with it.
 
-# Ubuntu 20.04
+```bash
+# Ubuntu (the deadsnakes PPA provides newer Python releases)
 sudo add-apt-repository ppa:deadsnakes/ppa
 sudo apt-get -y update
-sudo apt install -y python3.10 python3-pip git python3.10-venv
+sudo apt install -y python3.13 python3.13-venv git
 
-# RHEL/CentOS 8+
+# RHEL/CentOS 8+ (build dependencies for compiling Python from source)
 dnf install tar curl gcc openssl-devel bzip2-devel libffi-devel zlib-devel wget make git -y
 ```
 
@@ -78,7 +76,8 @@ dnf install tar curl gcc openssl-devel bzip2-devel libffi-devel zlib-devel wget 
 git clone https://github.com/somaz94/install-cephadm-ansible.git
 VENVDIR=cephadm-venv
 CEPHADMDIR=install-cephadm-ansible
-python3 -m venv $VENVDIR
+PYTHON=python3.13  # any Python that meets the requirement above
+$PYTHON -m venv $VENVDIR
 source $VENVDIR/bin/activate
 cd $CEPHADMDIR
 pip install -U -r requirements.txt
